@@ -8,6 +8,8 @@ or dark theme. Layout and conventions follow ../tbird-mcp and ../tb-archive-this
 * [testing.md](testing.md) - Unit, end-to-end and performance tests, screenshots; driving a throwaway Thunderbird
 * [submission-review.md](submission-review.md) - How to review the add-on with two agents before submitting it to ATN
 * [releasing.md](releasing.md) - Version, tests, tag and GitHub release with the XPI
+* [idea-follow-account-color.md](idea-follow-account-color.md) - Future: a "follow account color" option, default on
+  install (153+)
 * [../docs/uiStyles.md](../docs/uiStyles.md), [../docs/dataAccountId.md](../docs/dataAccountId.md) - The case for
   built-in APIs instead of the two Experiments. Update them with the code
 
