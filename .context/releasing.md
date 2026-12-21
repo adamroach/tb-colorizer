@@ -24,4 +24,4 @@ Release notes are for users, short, in this order (v0.1.0 is the model: `gh rele
 The XPI is unsigned; Thunderbird installs that from a file. ATN signs its own copy (see submission-review.md and
 `../submission/`).
 
-Released: v0.1.0 (2026-12-20).
+Released: v0.1.0 (2026-12-20), v0.1.1 (2026-12-21).

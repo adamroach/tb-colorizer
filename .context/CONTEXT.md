@@ -23,5 +23,5 @@ at most 120 columns.
 
 Status (2026-12-20): first version; submission review done and fixed; tested on TB 148.0.1, 153.9.0 ESR, 162.0
 (macOS, headless). Released v0.1.0 on GitHub; not submitted to ATN yet.
-2026-12-21: account attributes split out of uiStyles into a separate Experiment, dataAccountId (unreleased).
+2026-12-21: account attributes split out of uiStyles into a separate Experiment, dataAccountId; released v0.1.1.
 Repo: github.com/adamroach/tb-colorizer.
