@@ -1,7 +1,6 @@
 # Releasing on GitHub
 
-Push and publish only when Adam asks. The repository (github.com/adamroach/tb-colorizer, named in the manifest)
-hasn't been created yet.
+Push and publish only when Adam asks. Repository: github.com/adamroach/tb-colorizer (private, named in the manifest).
 
 1. Raise `version` in `addon/manifest.json` (only place it is set). Thunderbird won't take a new file with the same
    version as an update.
@@ -19,4 +18,4 @@ v0.1.0 is the model: `gh release view v0.1.0 -R adamroach/tbird-mcp`.
 The XPI is unsigned; Thunderbird installs that from a file. ATN signs its own copy (see submission-review.md and
 `../submission/`).
 
-Released: none yet.
+Released: v0.1.0 (2026-12-20).

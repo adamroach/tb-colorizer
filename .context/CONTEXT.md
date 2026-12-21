@@ -15,4 +15,4 @@ or dark theme. Layout and conventions follow ../tbird-mcp and ../tb-archive-this
 "Account Colors" (Adam's decision).
 
 Status (2026-12-20): first version; submission review done and fixed; tested on TB 148.0.1, 153.9.0 ESR, 162.0
-(macOS, headless). Not submitted yet. Repo: github.com/adamroach/tb-colorizer.
+(macOS, headless). Released v0.1.0 on GitHub; not submitted to ATN yet. Repo: github.com/adamroach/tb-colorizer.
