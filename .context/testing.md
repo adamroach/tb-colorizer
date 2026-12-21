@@ -12,7 +12,8 @@
   the add-on on and off; attribute writes ≤ rows put on screen.
 - Listing screenshots: `python3 test/e2e/screenshots.py [port] [dir]`: light and dark, cards and table, compose in
   both, options (4:3).
-- Other versions: set `TB` to the binary.
+- Other versions: set `TB` to the binary, e.g. a copy of the app from download-installer.cdn.mozilla.net in the
+  scratchpad. Use `ownerDocument.defaultView` in test code: chrome elements have no `ownerGlobal` since 153.
 - `test/e2e/windows.js` opens compose and message windows from chrome (the add-on has no compose permission) and
   reads their marker and color.
 - `test/e2e/in-3pane.js` runs code with `a3`, `wait`, `nextFrame`, `style`; `seed-accounts.js` adds local accounts with

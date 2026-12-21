@@ -36,6 +36,9 @@ options page → storage.local {colors: {accountId: colorName}} → background (
   background page's prefers-color-scheme to the system's for good; ext-theme keeps overrides of closed windows, and
   on disable unloading them fails (suspected: windowTracker.getWindow throws), so open windows keep their colors.
 - Compose windows: `gCurrentIdentity`; events `compose-startup-done` and `compose-from-changed` on the window.
+- Message rows: `gDBView.getMsgHdrAt(index).folder`; `getFolderForViewIndex` is gone in 153.
+- Constructed sheets drop `@import` silently, so the Experiment checks the CSS both as given and as parsed.
+- The Experiment's sandbox has no `CSSStyleSheet`: parse in an open window (hidden window only at early startup).
 - USER_SHEET from a `data:` URI with `@-moz-document url("about:3pane")` works and needs `!important`.
 - Events of documents in tabs (DOMContentLoaded, MsgLoaded, folderURIChanged) reach the top chrome window; capturing
   there runs before about:3pane's own DOMContentLoaded handler. DOMContentLoaded also fires for each message body.

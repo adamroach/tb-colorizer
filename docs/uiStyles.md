@@ -4,7 +4,7 @@
   [schema.json](../addon/experiments/uiStyles/schema.json)
 - **Proposed for Thunderbird:** yes, as two pieces: account attributes in Thunderbird's own markup, and a way for
   add-ons to add a style sheet to mail windows.
-- **Evidence:** tested on Thunderbird 148.0.1 (macOS). Sources below are from 148.0.1.
+- **Evidence:** tested on Thunderbird 148.0.1, 153.9.0 ESR and 162.0 (macOS). Sources below are from 148.0.1.
 
 ## The problem
 **Add-ons can't style the folder pane, the message list or the message header.**
@@ -90,7 +90,7 @@ screen (300 jumps × 28 rows), whatever the size of the folder.
 |---|---|
 | Folder rows have `data-server-key` | `folder-tree-row.mjs`, `setServer()` and `setFolder()` |
 | Message rows rewrite `data-properties` whenever they are filled | `thread-row.mjs` and `thread-card.mjs`, `fillRow()` |
-| The view knows each row's folder, also in unified and search views | `nsIMsgDBView.getFolderForViewIndex()` |
+| The view knows each row's folder, also in unified and search views | `nsIMsgDBView.getMsgHdrAt().folder` |
 | `MsgLoaded` with the message bubbles up to the top window | `msgHdrView.js`; also used by `messageWindow.js` |
 | Events of inner documents reach the top window | `mailWindow.js` listens for `aboutMessageLoaded`; `ext-mailTabs.js` for `folderURIChanged` |
 

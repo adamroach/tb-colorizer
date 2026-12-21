@@ -8,7 +8,7 @@ const a3 = win.document.getElementById("tabmail").currentAbout3Pane;
 const wait = ms => new Promise(resolve => win.setTimeout(resolve, ms));
 const nextFrame = () => new Promise(resolve => a3.requestAnimationFrame(() => resolve()));
 const style = element => {
-  const s = element.ownerGlobal.getComputedStyle(element);
+  const s = element.ownerDocument.defaultView.getComputedStyle(element);
   return { bg: s.backgroundColor, fg: s.color };
 };
 const fn = new (Object.getPrototypeOf(async function () {}).constructor)(

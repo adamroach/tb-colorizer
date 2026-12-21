@@ -14,5 +14,5 @@ or dark theme. Layout and conventions follow ../tbird-mcp and ../tb-archive-this
 `../submission/` has the listing and the notes to the reviewer; `../PRIVACY.md` goes there too. No comparison with
 "Account Colors" (Adam's decision).
 
-Status: first version, December 2026; tested on TB 148.0.1 (macOS, headless). Not reviewed or submitted yet. No git
-commits yet.
+Status (2026-12-20): first version; submission review done and fixed; tested on TB 148.0.1, 153.9.0 ESR, 162.0
+(macOS, headless). Not submitted yet. Repo: github.com/adamroach/tb-colorizer.

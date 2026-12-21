@@ -86,7 +86,8 @@ var uiStyles = (() => {
     let folder = null;
     if (!row.dataset.properties?.split(" ").includes("dummy")) {
       try {
-        folder = about3Pane.gDBView?.getFolderForViewIndex(row.index);
+        // getMsgHdrAt, not getFolderForViewIndex: that one is gone in Thunderbird 153.
+        folder = about3Pane.gDBView?.getMsgHdrAt(row.index)?.folder;
       } catch {
         // The view changed and the row is about to be filled again.
       }
