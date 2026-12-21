@@ -13,6 +13,7 @@ at most 120 columns.
 * [marionette.md](marionette.md) - Driving a throwaway Thunderbird and the add-on's background; tools in marionette/
 * [submission-review.md](submission-review.md) - How to review the add-on with two agents before submitting it to ATN
 * [releasing.md](releasing.md) - Version, tests, tag and GitHub release with the XPI
+* [max-version.md](max-version.md) - Testing on nightly and setting `strict_max_version` from it (ATN requires it)
 * [idea-follow-account-color.md](idea-follow-account-color.md) - Future: a "follow account color" option, default on
   install (153+)
 * [../docs/uiStyles.md](../docs/uiStyles.md), [../docs/dataAccountId.md](../docs/dataAccountId.md) - The case for
@@ -24,4 +25,5 @@ at most 120 columns.
 Status (2026-12-20): first version; submission review done and fixed; tested on TB 148.0.1, 153.9.0 ESR, 162.0
 (macOS, headless). Released v0.1.0 on GitHub; not submitted to ATN yet.
 2026-12-21: account attributes split out of uiStyles into a separate Experiment, dataAccountId; released v0.1.1.
+Tested on nightly 164.0a1; `strict_max_version` 164.*; `make lint` runs ATN's checks; released v0.1.2.
 Repo: github.com/adamroach/tb-colorizer.

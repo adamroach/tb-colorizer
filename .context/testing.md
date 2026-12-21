@@ -4,10 +4,13 @@
 `$TMPDIR/colorizer-e2e`).
 
 - `make` lists the shortcuts (headless unless `TB_ARGS=` is given).
-- ATN validation: `make lint` (`tools/lint.mjs`): builds, then runs Mozilla's addons-linter at the version
+- ATN validation: `make lint` (`tools/lint.mjs`): builds, then runs (1) Mozilla's addons-linter at the version
   thunderbird/addons-server's package.json pins (fetched each run, via npx), with ATN's flags (`--privileged` for
-  Experiments) and its filter (drops PRIVILEGED_FEATURES_REQUIRED, MOZILLA_ADDONS_PERMISSION_REQUIRED). Fails on
-  errors only. Expected warnings: `accountsRead` permission, `accounts.*` unsupported (Firefox schemas).
+  Experiments) and its filter (drops PRIVILEGED_FEATURES_REQUIRED, MOZILLA_ADDONS_PERMISSION_REQUIRED); (2)
+  `tools/atn_checks.py`: ATN's own manifest checks (files/utils.py parse_addon, e.g. strict_max_version for
+  Experiments), its code downloaded from master and run with Django and the database stubbed (new add-on, every app
+  version exists). Fails on errors only. Expected warnings: `accountsRead` permission, `accounts.*` unsupported
+  (Firefox schemas).
 - Unit: `npm test` (palette contrast, CSS generation, settings).
 - E2E (python3, no packages): `python3 test/e2e/test_colors.py [port]`: folder pane, cards and table, Unified Inbox,
   message header, light and dark theme, compose window (identity change, theme switch), message window, markers in the

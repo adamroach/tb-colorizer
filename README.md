@@ -36,7 +36,8 @@ Colorizer collects nothing and makes no network connections. See [PRIVACY.md](PR
 ## Development
 `make` lists the commands. `make test-unit` needs Node 22; `make test-e2e` drives a throwaway Thunderbird with
 Marionette (python3, no packages). `make build` writes `dist/colorizer-<version>-tb.xpi`; it only zips `addon/`.
-Tested with Thunderbird 148.0.1, 153.9.0 ESR and 162.0 on macOS. Not tested yet: Windows, Linux, IMAP accounts.
+Tested with Thunderbird 148.0.1, 153.9.0 ESR, 162.0 and 164.0a1 (nightly) on macOS. Not tested yet: Windows, Linux,
+IMAP accounts.
 
 ## License
 [Mozilla Public License 2.0](LICENSE)

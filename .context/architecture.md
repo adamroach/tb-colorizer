@@ -36,7 +36,8 @@ shutdown.
   16 px rounded square behind it, so both show (the maintainer).
 - Palette: pale tint + vivid text (≥ 4.5:1) in light mode, deep tint + vivid light text (≥ 6:1) in dark mode;
   modeled on the maintainer's Account Colors setup.
-- Minimum version 148, no maximum. MPL 2.0 with a header in each file; at most 120 columns.
+- Minimum version 148; maximum: nightly's, see [max-version.md](max-version.md). MPL 2.0 with a header in each file;
+  at most 120 columns.
 
 ## Thunderbird quirks (148)
 - Theme API (why it's not used): `theme.reset(windowId)` shows the default theme, not the user's, and flips the

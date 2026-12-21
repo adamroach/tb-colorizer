@@ -87,5 +87,5 @@ account needs an identity for step 5, but doesn't have to connect.
    compose window.
 7. Disable the add-on: all colors disappear. Enable it: they are back.
 
-**Tested with** Thunderbird 148.0.1, 153.9.0 ESR and 162.0 on macOS, with local accounts: `test/e2e/test_colors.py`
-and `test_perf.py`. Not tested yet: Windows, Linux, IMAP accounts.
+**Tested with** Thunderbird 148.0.1, 153.9.0 ESR, 162.0 and 164.0a1 (nightly) on macOS, with local accounts:
+`test/e2e/test_colors.py` and `test_perf.py`. Not tested yet: Windows, Linux, IMAP accounts.

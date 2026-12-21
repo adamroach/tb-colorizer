@@ -5,7 +5,8 @@
 
 // Runs the validation that addons.thunderbird.net runs on upload: Mozilla's addons-linter, at the version ATN pins in
 // its package.json (read from GitHub each time), with the flags of devhub/tasks.py run_addons_linter() for a listed
-// Experiment, and keeping only what ATN keeps. Exits 1 on errors (ATN refuses the upload); warnings do not.
+// Experiment, and keeping only what ATN keeps. Then ATN's own manifest checks (atn_checks.py: strict_max_version for
+// Experiments and the like), with its current code. Exits 1 on errors (ATN refuses the upload); warnings do not.
 // Usage: node tools/lint.mjs [xpi]; default: the XPI for the current manifest version in dist/.
 import { readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -52,7 +53,14 @@ for (const [kind, list] of [["error", errors], ["warning", result.warnings], ["n
     console.log(`${kind}: ${where}${m.code}: ${m.message}`);
   }
 }
+
+// ATN's own checks, from devhub/views.py json_upload_detail(); they print "error: ..." lines.
+console.log("ATN's manifest checks (files/utils.py parse_addon), from its master branch");
+const checks = spawnSync("python3", ["-I", join(root, "tools", "atn_checks.py"), xpi], { stdio: "inherit" });
+if (checks.status !== 0 && checks.status !== 1) process.exit(2);
+const total = errors.length + checks.status;
+
 const dropped = result.errors.length - errors.length;
-console.log(`${errors.length} errors, ${result.warnings.length} warnings, ${result.notices.length} notices` +
+console.log(`${total} errors, ${result.warnings.length} warnings, ${result.notices.length} notices` +
   (dropped ? ` (${dropped} errors ATN ignores left out)` : ""));
-process.exit(errors.length ? 1 : 0);
+process.exit(total ? 1 : 0);
