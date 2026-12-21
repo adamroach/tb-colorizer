@@ -28,21 +28,35 @@ function selectorsFor(accountId) {
 
 /**
  * Our text color hides the tag color that Thunderbird gives the text of tagged rows. Instead, tagged rows show a dot
- * before the subject (table) or a thick leading border (cards), in Thunderbird's --tag-color for the row. Rows
- * with several tags show the color Thunderbird picks, as it does for the text.
+ * (table) or a thick leading border (cards), in Thunderbird's --tag-color for the row. Rows with several tags show the
+ * color Thunderbird picks, as it does for the text. The dot takes no room (out of the flow, where the line starts): it
+ * sits in the spot of the 16 px state icon before the subject. When the row has an icon (new, replied, forwarded,
+ * redirected), the dot becomes a rounded square the size of the icon, drawn under it.
  */
 function tagRules(accountId) {
   const row = `#threadTree tr[data-account-id="${accountId}"][data-properties~="tagged"]`;
+  const withIcon = `${row}.table-layout:is(${["new", "replied", "forwarded", "redirected"]
+    .map(p => `[data-properties~="${p}"]`)
+    .join(", ")})`;
   return `${row}.table-layout .subject-line::before {
   content: "" !important;
-  display: inline-block !important;
-  flex-shrink: 0 !important;
+  position: absolute !important;
   width: 8px !important;
   height: 8px !important;
-  margin-inline-end: 5px !important;
+  margin-block-start: calc((1lh - 8px) / 2) !important;
+  margin-inline-start: 4px !important;
   border-radius: 50% !important;
-  vertical-align: middle !important;
   background-color: var(--tag-color, currentColor) !important;
+}
+${withIcon} .subject-line::before {
+  width: 16px !important;
+  height: 16px !important;
+  margin-block-start: calc((1lh - 16px) / 2) !important;
+  margin-inline-start: 0 !important;
+  border-radius: 5px !important;
+}
+${withIcon} .subject-line > img {
+  position: relative !important;
 }
 ${row}.card-layout .card-container {
   border-inline-start: 6px solid var(--tag-color, currentColor) !important;

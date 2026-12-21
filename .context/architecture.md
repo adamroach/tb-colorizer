@@ -26,7 +26,9 @@ options page → storage.local {colors: {accountId: colorName}} → background (
 - Selected and hovered rows keep Thunderbird's colors. Colored rows set `--unread-color`, `--new-subject-color` and
   `--new-folder-color` to the account's text color: TB's accent colors were unreadable on dark tints.
 - Tags: our text color hides TB's tag-colored text, so tagged rows of colored accounts show TB's `--tag-color` as a
-  dot before the subject (table) or a 6 px stripe on the card's leading edge (cards). One color per row, as in TB.
+  dot (table) or a 6 px stripe on the card's leading edge (cards). One color per row, as in TB. The dot is out of the
+  flow, in the spot of TB's 16 px state icon, so subjects don't shift; under an icon (new, replied, ...) it becomes a
+  16 px rounded square behind it, so both show (Adam).
 - Palette: pale tint + vivid text (≥ 4.5:1) in light mode, deep tint + vivid light text (≥ 6:1) in dark mode;
   modeled on Adam's Account Colors setup.
 - Minimum version 148, no maximum. MPL 2.0 with a header in each file; at most 120 columns.

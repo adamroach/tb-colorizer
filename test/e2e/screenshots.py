@@ -24,9 +24,9 @@ ACCOUNTS = [
         {"from": "Priya Shah <priya@northwind.example>", "subject": "Q3 roadmap review moved to Thursday",
          "body": "Hi Sam,\n\nThe roadmap review is now on Thursday at 10:00.\n\nPriya", "hoursAgo": 1},
         {"from": "Build Server <ci@northwind.example>", "subject": "Nightly build passed", "body": "All green.",
-         "hoursAgo": 5, "tags": ["$label1"]},
+         "hoursAgo": 5, "tags": ["$label1"], "read": True},
         {"from": "Marco Ruiz <marco@northwind.example>", "subject": "Slides for the customer visit",
-         "body": "Attached are the slides.", "hoursAgo": 26},
+         "body": "Attached are the slides.", "hoursAgo": 26, "read": True},
     ]},
     {"name": "Home", "email": "sam@homemail.example", "color": "green", "messages": [
         {"from": "Alex Kim <alex@homemail.example>", "subject": "Dinner on Saturday?",
@@ -39,7 +39,7 @@ ACCOUNTS = [
         {"from": "Dana Lee <dana@choir.example>", "subject": "Rehearsal schedule for December",
          "body": "Rehearsals are on Tuesdays at 19:30.", "hoursAgo": 3},
         {"from": "Dana Lee <dana@choir.example>", "subject": "Concert tickets", "body": "Tickets are on sale.",
-         "hoursAgo": 50, "tags": ["$label3"]},
+         "hoursAgo": 50, "tags": ["$label3"], "read": True},
     ]},
 ]
 
