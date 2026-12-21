@@ -1,0 +1,45 @@
+# Architecture
+
+```
+options page → storage.local {colors: {accountId: colorName}} → background (storage.onChanged)
+  → styles.js buildStyleSheet() → uiStyles.setStyleSheet()
+    (folder pane, message list, message header, compose and message windows)
+```
+- `experiments/uiStyles`: generic; knows nothing about colors. One user sheet through nsIStyleSheetService, wrapped
+  in `@-moz-document` for the mail documents; the CSS is parsed (CSSStyleSheet in the hidden window) and re-serialized
+  first so it can't escape the wrapper. Sets `data-account-id` on folder rows and message rows (table and cards) with
+  MutationObservers, on the root of about:message and of message windows (capturing `MsgLoaded`), and on the root of
+  compose windows (identity events). Hooks only run while a sheet is set. Setting the same CSS again is a no-op (the background sets it on every wake).
+- `background/main.js`: wiring. Applies colors at top level (runs on every start/wake); `runtime.onStartup` only
+  makes Thunderbird start the event page with it. Permissions: accountsRead, storage.
+- `background/styles.js`: CSS from PALETTE only; account ids must match `^[\w-]+$`. Light/dark via
+  `@media (prefers-color-scheme)`, which follows the Thunderbird theme in chrome documents.
+- `shared/palette.js` (16 colors, light and dark pairs), `shared/settings.js` (storage).
+- `ui/options`: radio group of swatches per account, saved at once.
+
+## Decisions (Adam)
+- Opinionated: 16 colors, one per account or none. No other settings.
+- Every message row of a colored account is tinted, not only in mixed views.
+- Compose and message windows are colored by the style sheet (toolbars, header block), not the theme API (Adam,
+  after the theme API failed the disable test; see quirks). The user's theme stays underneath.
+- Colors follow the light/dark theme.
+- Selected and hovered rows keep Thunderbird's colors. Colored rows set `--unread-color`, `--new-subject-color` and
+  `--new-folder-color` to the account's text color: TB's accent colors were unreadable on dark tints.
+- Tags: our text color hides TB's tag-colored text, so tagged rows of colored accounts show TB's `--tag-color` as a
+  dot before the subject (table) or a 6 px stripe on the card's leading edge (cards). One color per row, as in TB.
+- Palette: pale tint + vivid text (≥ 4.5:1) in light mode, deep tint + vivid light text (≥ 6:1) in dark mode;
+  modeled on Adam's Account Colors setup.
+- Minimum version 148, no maximum. MPL 2.0 with a header in each file; at most 120 columns.
+
+## Thunderbird quirks (148)
+- Theme API (why it's not used): `theme.reset(windowId)` shows the default theme, not the user's, and flips the
+  background page's prefers-color-scheme to the system's for good; ext-theme keeps overrides of closed windows, and
+  on disable unloading them fails (suspected: windowTracker.getWindow throws), so open windows keep their colors.
+- Compose windows: `gCurrentIdentity`; events `compose-startup-done` and `compose-from-changed` on the window.
+- USER_SHEET from a `data:` URI with `@-moz-document url("about:3pane")` works and needs `!important`.
+- Events of documents in tabs (DOMContentLoaded, MsgLoaded, folderURIChanged) reach the top chrome window; capturing
+  there runs before about:3pane's own DOMContentLoaded handler. DOMContentLoaded also fires for each message body.
+- `MailServices.accounts.findAccountForServer(server)`; there is no getFirstAccountForServer.
+- The smart (unified) folders only display after `folderPane.activeModes` includes "smart".
+- On far jumps the message list creates new row elements; each needs the attribute once.
+- Message tabs in the main window also have tab type "messageDisplay": check the window type before theming.

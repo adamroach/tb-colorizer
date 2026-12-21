@@ -1,0 +1,98 @@
+{
+  "extensionName": {
+    "message": "Colorizer",
+    "description": "Name of the add-on"
+  },
+  "extensionDescription": {
+    "message": "Gives each account a color, everywhere: in the folder pane, the message list, the message header, and in compose and message windows.",
+    "description": "Description in the add-on manager"
+  },
+  "optionsTitle": {
+    "message": "Account colors",
+    "description": "Heading of the options page"
+  },
+  "optionsIntro": {
+    "message": "Pick a color for each account. Its folders, messages and drafts then show in that color. The colors follow Thunderbird's light or dark theme."
+  },
+  "optionsNoAccounts": {
+    "message": "There are no accounts yet."
+  },
+  "colorNone": {
+    "message": "None",
+    "description": "Choice for an account without a color"
+  },
+  "colorChoices": {
+    "message": "Color of $ACCOUNT$",
+    "description": "Label of the group of color choices for one account",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  },
+  "color_red": {
+    "message": "Red",
+    "description": "Name of a color"
+  },
+  "color_orange": {
+    "message": "Orange",
+    "description": "Name of a color"
+  },
+  "color_amber": {
+    "message": "Amber",
+    "description": "Name of a color"
+  },
+  "color_yellow": {
+    "message": "Yellow",
+    "description": "Name of a color"
+  },
+  "color_lime": {
+    "message": "Lime",
+    "description": "Name of a color"
+  },
+  "color_green": {
+    "message": "Green",
+    "description": "Name of a color"
+  },
+  "color_teal": {
+    "message": "Teal",
+    "description": "Name of a color"
+  },
+  "color_cyan": {
+    "message": "Cyan",
+    "description": "Name of a color"
+  },
+  "color_sky": {
+    "message": "Sky",
+    "description": "Name of a color"
+  },
+  "color_blue": {
+    "message": "Blue",
+    "description": "Name of a color"
+  },
+  "color_indigo": {
+    "message": "Indigo",
+    "description": "Name of a color"
+  },
+  "color_violet": {
+    "message": "Violet",
+    "description": "Name of a color"
+  },
+  "color_purple": {
+    "message": "Purple",
+    "description": "Name of a color"
+  },
+  "color_pink": {
+    "message": "Pink",
+    "description": "Name of a color"
+  },
+  "color_brown": {
+    "message": "Brown",
+    "description": "Name of a color"
+  },
+  "color_slate": {
+    "message": "Slate",
+    "description": "Name of a color"
+  }
+}

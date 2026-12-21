@@ -1,0 +1,64 @@
+# Notes to the reviewer
+
+**What it does.** Colorizer lets the user give accounts one of 16 colors. The account's rows in the folder pane and the
+message list, the message header, and compose and message windows then show in that color, in light or dark variants
+that follow the theme.
+
+**Source.** The package contains the original source: nothing is minified, generated or from third parties. The build
+(`node tools/build.mjs`) only zips the folder `addon/`. Repository: https://github.com/adamroach/tb-colorizer
+
+**Where to start reading.**
+1. `experiments/uiStyles/parent.js` (about 270 lines): the style sheet and the account attributes.
+2. `background/main.js` (about 30 lines): settings in, style sheet out.
+3. `background/styles.js`: the CSS, built only from `shared/palette.js` and checked account ids.
+
+**Why one Experiment.** No WebExtension API can style the folder pane, the message list or the message header, and
+none tells which account a message row belongs to. Message display scripts only reach the body of a message.
+
+For compose and message windows, which show one account each, we first used the theme API (`theme.update(windowId)`).
+On Thunderbird 148 it had two problems: after a window with an override is closed, disabling the add-on leaves the
+other windows' overrides in place, so their colors stay; and `theme.reset(windowId)` shows the default theme instead of
+the user's. So these windows are colored by the same style sheet, which goes away reliably with the add-on.
+
+We kept the Experiment generic: it knows nothing about colors. It has one function, `setStyleSheet(css)`, and documents
+the attribute `data-account-id` that it maintains on folder rows, message rows, the message header, and compose
+and message windows. Other add-ons
+(themes, accessibility) could use it the same way. Details, and ideas for a built-in API:
+https://github.com/adamroach/tb-colorizer/blob/main/docs/uiStyles.md
+
+How it works:
+- The sheet is registered once through `nsIStyleSheetService` as a user sheet, wrapped in `@-moz-document` for
+  messenger.xhtml, about:3pane, about:message, messageWindow.xhtml and messengercompose.xhtml. The CSS is parsed and
+  serialized before it is wrapped, so it can't close the wrapper and reach other documents.
+- Attributes are set by MutationObservers on the folder pane and the message list, by a `MsgLoaded` listener, and
+  by Thunderbird's `compose-startup-done` and `compose-from-changed` events in compose windows. The
+  message list only has rows for the messages on screen, so the cost doesn't grow with the size of a folder: with
+  20,000 messages, scrolling took as long as without the add-on (measurements in docs/uiStyles.md).
+- When the add-on is disabled, removed or updated, the sheet is unregistered, observers and listeners are removed, all
+  attributes are removed, and the startup cache is invalidated.
+
+**Privacy.** The add-on collects nothing and makes no network connections. It stores one color name per account id in
+`storage.local`. The CSS contains only colors from a fixed palette, no URLs.
+
+**Permissions.**
+
+| Permission | Used for |
+|---|---|
+| accountsRead | listing accounts in the options; removing the color of a deleted account |
+| storage | the colors |
+
+**How to test.** Two accounts with a few messages are enough, such as Local Folders and one mail account. The mail
+account needs an identity for step 5, but doesn't have to connect.
+1. Install the add-on and open its options. Pick yellow for one account and blue for another.
+2. The folder pane shows each account's rows in its color. Open an Inbox: its messages are tinted. Open the Unified
+   Inbox (folder pane menu → Unified Folders): messages of both accounts show in their colors.
+3. Select a message: the header has the account's color. Selected rows keep the selection color.
+4. Switch the message list between cards and table view (message list options): both are colored.
+5. Write a message: the compose window has the color of the identity's account. Change the From identity to the other
+   account: the color changes.
+6. Switch to the dark theme (Add-ons and Themes → Themes): the colors switch to their dark variants, also in an open
+   compose window.
+7. Disable the add-on: all colors disappear. Enable it: they are back.
+
+**Tested with** Thunderbird 148.0.1 on macOS, with local accounts: `test/e2e/test_colors.py` and `test_perf.py`. Not
+tested yet: Windows, Linux, 153 ESR and later releases, IMAP accounts.

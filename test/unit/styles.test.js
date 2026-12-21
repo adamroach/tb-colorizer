@@ -1,0 +1,65 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { PALETTE } from "../../addon/shared/palette.js";
+import { buildStyleSheet } from "../../addon/background/styles.js";
+
+test("no colors, no style sheet", () => {
+  assert.equal(buildStyleSheet({}), "");
+});
+
+test("an account's colors apply to folder rows, message rows, cards and the message header, in both modes", () => {
+  const css = buildStyleSheet({ account1: "yellow" });
+  for (const part of [
+    '#folderTree li[data-account-id="account1"]',
+    '#threadTree tr.table-layout[data-account-id="account1"]',
+    '#threadTree tr.card-layout[data-account-id="account1"]',
+    ':root[data-account-id="account1"] #messageHeader',
+    `background-color: ${PALETTE.yellow.light.bg} !important`,
+    `color: ${PALETTE.yellow.light.fg} !important`,
+    "@media (prefers-color-scheme: dark)",
+    `background-color: ${PALETTE.yellow.dark.bg} !important`,
+  ]) {
+    assert.ok(css.includes(part), part);
+  }
+  const darkBackground = `background-color: ${PALETTE.yellow.dark.bg}`;
+  assert.ok(css.indexOf(darkBackground) > css.indexOf("@media"), "dark colors only inside the media query");
+});
+
+test("selected and hovered rows keep Thunderbird's colors", () => {
+  const css = buildStyleSheet({ account1: "blue" });
+  assert.ok(css.includes(':not(.selected) > .container:not(:hover)'));
+  assert.ok(css.includes(":not(.selected, :hover)"));
+});
+
+test("unknown colors and odd account ids add nothing", () => {
+  assert.equal(buildStyleSheet({ account1: "chartreuse" }), "");
+  assert.equal(buildStyleSheet({ 'a"] * { color: red } [x="': "red" }), "");
+  assert.equal(buildStyleSheet({ "": "red" }), "");
+  const css = buildStyleSheet({ account1: "red", "bad id": "blue" });
+  assert.ok(!css.includes("bad id") && !css.includes(PALETTE.blue.light.bg));
+});
+
+test("braces only come from the generator", () => {
+  const css = buildStyleSheet({ account1: "red", account2: "teal", account3: "slate" });
+  assert.equal(css.split("{").length, css.split("}").length);
+});
+
+test("compose and message windows are colored by the attribute on their root", () => {
+  const css = buildStyleSheet({ account1: "teal" });
+  const root = ':root[data-account-id="account1"]';
+  assert.ok(css.includes(`${root} :is(#compose-toolbox, #compose-toolbox > toolbar, #MsgHeadersToolbar`));
+  assert.ok(css.includes(`${root} :is(#mail-toolbox, #mail-toolbox > toolbar, #status-bar)`));
+});
+
+test("tagged rows show the tag color as a dot (table) or a stripe (cards), in light and dark mode alike", () => {
+  const css = buildStyleSheet({ account1: "green" });
+  const tagged = '#threadTree tr[data-account-id="account1"][data-properties~="tagged"]';
+  assert.ok(css.includes(`${tagged}.table-layout .subject-line::before`));
+  assert.ok(css.includes(`${tagged}.card-layout .card-container`));
+  assert.ok(css.includes("var(--tag-color, currentColor)"));
+  assert.ok(css.indexOf("--tag-color") < css.indexOf("@media"), "outside the media query");
+});
