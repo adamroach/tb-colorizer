@@ -79,21 +79,31 @@ function rule(selectors, { bg, fg }) {
 
 /**
  * CSS for uiStyles.setStyleSheet(). Light or dark follows the Thunderbird theme, which sets prefers-color-scheme in
- * its windows. Returns "" when no account has a color.
+ * its windows; it is always one or the other, so exactly one of the two media queries applies. Returns "" when no
+ * account has a color.
  * @param {Object<string, string>} colors - account id → name of a color in PALETTE
  */
 export function buildStyleSheet(colors) {
   const always = [];
-  const darkOnly = [];
+  const light = [];
+  const dark = [];
   for (const [accountId, name] of Object.entries(colors)) {
     if (ACCOUNT_ID.test(accountId) && Object.hasOwn(PALETTE, name)) {
       const selectors = selectorsFor(accountId);
-      always.push(rule(selectors, PALETTE[name].light), tagRules(accountId));
-      darkOnly.push(rule(selectors, PALETTE[name].dark));
+      always.push(tagRules(accountId));
+      light.push(rule(selectors, PALETTE[name].light));
+      dark.push(rule(selectors, PALETTE[name].dark));
     }
   }
   if (!always.length) {
     return "";
   }
-  return `${always.join("\n")}\n@media (prefers-color-scheme: dark) {\n${darkOnly.join("\n")}\n}\n`;
+  return `${always.join("\n")}
+@media (prefers-color-scheme: light) {
+${light.join("\n")}
+}
+@media (prefers-color-scheme: dark) {
+${dark.join("\n")}
+}
+`;
 }

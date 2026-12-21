@@ -42,7 +42,7 @@ var uiStyles = (() => {
     const sheet = new win.CSSStyleSheet();
     sheet.replaceSync(css);
     const rules = Array.from(sheet.cssRules, rule => rule.cssText).join("\n");
-    // Both: the parser drops @import without a word, and escapes such as u\72l( are only url( once parsed.
+    // Check both: the parser drops @import without a word, and escapes such as u\72l( are only url( once parsed.
     if (LOADS_FILES.test(css) || LOADS_FILES.test(rules)) {
       throw new ExtensionUtils.ExtensionError("The style sheet must not use @import, url() or image-set().");
     }
@@ -53,24 +53,24 @@ var uiStyles = (() => {
 
   return class extends ExtensionCommon.ExtensionAPI {
     /** The CSS passed to setStyleSheet(), and the sheet registered for it, or null. */
-    css = "";
-    sheet = null;
+    #css = "";
+    #sheet = null;
 
-    setStyleSheet(css) {
+    #setStyleSheet(css) {
       // The background sets the sheet each time it starts. Registering it again would restyle every window.
-      if (css == this.css) {
+      if (css == this.#css) {
         return;
       }
       // Parsed before anything changes, so that a sheet that is refused leaves the current one in place. The hidden
       // window is only for early startup, when no window is open yet.
       const win = Services.wm.getMostRecentWindow(null) ?? Services.appShell.hiddenDOMWindow;
       const sheet = css.trim() ? sheetURI(win, css) : null;
-      const old = this.sheet;
-      this.css = css;
-      this.sheet = sheet;
+      const old = this.#sheet;
+      this.#css = css;
+      this.#sheet = sheet;
       // The new sheet first, so that no paint happens without either.
-      if (this.sheet) {
-        styleSheetService.loadAndRegisterSheet(this.sheet, styleSheetService.USER_SHEET);
+      if (this.#sheet) {
+        styleSheetService.loadAndRegisterSheet(this.#sheet, styleSheetService.USER_SHEET);
       }
       if (old) {
         styleSheetService.unregisterSheet(old, styleSheetService.USER_SHEET);
@@ -81,7 +81,7 @@ var uiStyles = (() => {
       if (isAppShutdown) {
         return;
       }
-      this.setStyleSheet("");
+      this.#setStyleSheet("");
       // Covers all Experiments of this add-on: an update must not run the old version's cached scripts.
       Services.obs.notifyObservers(null, "startupcache-invalidate");
     }
@@ -89,7 +89,7 @@ var uiStyles = (() => {
     getAPI() {
       return {
         uiStyles: {
-          setStyleSheet: async css => this.setStyleSheet(css),
+          setStyleSheet: async css => this.#setStyleSheet(css),
         },
       };
     }

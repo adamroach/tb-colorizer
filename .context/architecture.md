@@ -22,8 +22,8 @@ shutdown.
 - `shared/palette.js` (16 colors, light and dark pairs), `shared/settings.js` (storage).
 - `ui/options`: radio group of swatches per account, saved at once.
 
-## Decisions (the maintainer)
-- Opinionated: 16 colors, one per account or none. No other settings.
+## Design Decisions
+- Opinionated and simple: 16 colors, one per account or none. No other settings.
 - Every message row of a colored account is tinted, not only in mixed views.
 - Compose and message windows are colored by the style sheet (toolbars, header block), not the theme API (the
   maintainer, after the theme API failed the disable test; see quirks). The user's theme stays underneath.

@@ -1,6 +1,6 @@
 # Releasing on GitHub
 
-Push and publish only when the maintainer asks. Repository: github.com/adamroach/tb-colorizer (private, named in the
+Push and publish only when the maintainer asks. Repository: github.com/adamroach/tb-colorizer (named in the
 manifest).
 
 1. Raise `version` in `addon/manifest.json` (only place it is set). Thunderbird won't take a new file with the same

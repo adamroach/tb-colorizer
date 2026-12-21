@@ -51,7 +51,7 @@ as in userChrome.css, because the sheet is a user sheet.
 ## Privacy and abuse
 - It reveals nothing to the add-on: the API only takes CSS, and returns nothing.
 - The CSS can't load anything, local or remote, so a server can't use it to see when Thunderbird is used.
-- CSS could hide parts of Thunderbird. That is no different from what themes and userChrome.css can do, and ends when
+- CSS could hide parts of Thunderbird. That is no different from what themes can do, and ends when
   the add-on is disabled.
 
 ## What a built-in API could do differently

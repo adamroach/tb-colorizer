@@ -20,13 +20,17 @@ test("an account's colors apply to folder rows, message rows, cards and the mess
     ':root[data-account-id="account1"] #messageHeader',
     `background-color: ${PALETTE.yellow.light.bg} !important`,
     `color: ${PALETTE.yellow.light.fg} !important`,
-    "@media (prefers-color-scheme: dark)",
     `background-color: ${PALETTE.yellow.dark.bg} !important`,
   ]) {
     assert.ok(css.includes(part), part);
   }
-  const darkBackground = `background-color: ${PALETTE.yellow.dark.bg}`;
-  assert.ok(css.indexOf(darkBackground) > css.indexOf("@media"), "dark colors only inside the media query");
+  const lightQuery = css.indexOf("@media (prefers-color-scheme: light)");
+  const darkQuery = css.indexOf("@media (prefers-color-scheme: dark)");
+  assert.ok(lightQuery >= 0 && darkQuery > lightQuery, "a light query, then a dark one");
+  const lightBackground = css.indexOf(`background-color: ${PALETTE.yellow.light.bg}`);
+  const darkBackground = css.indexOf(`background-color: ${PALETTE.yellow.dark.bg}`);
+  assert.ok(lightBackground > lightQuery && lightBackground < darkQuery, "light colors only in the light query");
+  assert.ok(darkBackground > darkQuery, "dark colors only in the dark query");
 });
 
 test("selected and hovered rows keep Thunderbird's colors", () => {
@@ -65,7 +69,7 @@ test("tagged rows show the tag color as a dot (table) or a stripe (cards), in li
   assert.ok(css.includes(`${tagged}.card-layout .card-container`));
   assert.ok(css.includes("border-inline-start: 6px solid var(--tag-color"));
   assert.ok(css.includes("var(--tag-color, currentColor)"));
-  assert.ok(css.indexOf("--tag-color") < css.indexOf("@media"), "outside the media query");
+  assert.ok(css.lastIndexOf("--tag-color") < css.indexOf("@media"), "outside the media queries");
 });
 
 test("hovered and selected rows and cards keep Thunderbird's colors", () => {

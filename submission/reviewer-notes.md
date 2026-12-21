@@ -4,8 +4,12 @@
 message list, the message header, and compose and message windows then show in that color, in light or dark variants
 that follow the theme.
 
-**Source.** The package contains the original source: nothing is minified, generated or from third parties. The build
-(`node tools/build.mjs`) only zips the folder `addon/`. Repository: https://github.com/adamroach/tb-colorizer
+**Source.** The package contains the original source: nothing is minified, produced by a build step or from third
+parties. The build (`node tools/build.mjs`) only zips the folder `addon/`. Repository:
+https://github.com/adamroach/tb-colorizer
+
+**Use of AI.** Claude, an AI assistant, was used in creating this codebase. All of the code that is part of the XPI
+file (everything under `addon/`) has been reviewed by a human.
 
 **Where to start reading.**
 1. `experiments/uiStyles/parent.js` (about 100 lines): the style sheet.

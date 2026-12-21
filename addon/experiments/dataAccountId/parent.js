@@ -128,80 +128,85 @@ var dataAccountId = (() => {
   }
 
   /** The about:3pane and about:message windows that are open in a top window. */
-  function* innerWindows(win) {
-    const browsers = [win.document.getElementById("messageBrowser")];
-    for (const tab of win.document.getElementById("tabmail")?.tabInfo ?? []) {
-      browsers.push(tab.chromeBrowser);
-    }
+  function innerWindows(win) {
+    // Message windows have messageBrowser; the main window has tabmail, with one browser per tab.
+    const browsers = [
+      win.document.getElementById("messageBrowser"),
+      ...(win.document.getElementById("tabmail")?.tabInfo ?? []).map(tab => tab.chromeBrowser),
+    ];
+    const windows = [];
     for (const browser of browsers) {
       const inner = browser?.contentWindow;
       if (inner?.document.URL == "about:3pane") {
-        yield inner;
-        if (inner.messageBrowser?.contentWindow) {
-          yield inner.messageBrowser.contentWindow;
+        windows.push(inner);
+        // A folder tab shows its message in an about:message of its own.
+        const messagePane = inner.messageBrowser?.contentWindow;
+        if (messagePane) {
+          windows.push(messagePane);
         }
       } else if (inner?.document.URL == "about:message") {
-        yield inner;
+        windows.push(inner);
       }
     }
+    return windows;
   }
 
   // --- API -----------------------------------------------------------------------------------------------------
 
   return class extends ExtensionCommon.ExtensionAPI {
-    enabled = false;
+    #enabled = false;
     /** about:3pane window → function that stops watching it */
-    watched = new Map();
-    topWindows = new Set();
+    #watched = new Map();
+    #topWindows = new Set();
 
-    get listenerId() {
+    get #listenerId() {
       return `ext-dataAccountId-${this.extension.id}`;
     }
 
-    setEnabled(enabled) {
+    #setEnabled(enabled) {
       // The background calls this each time it starts.
-      if (enabled == this.enabled) {
+      if (enabled == this.#enabled) {
         return;
       }
-      this.enabled = enabled;
+      this.#enabled = enabled;
       if (enabled) {
-        this.startMarking();
+        this.#startMarking();
       } else {
-        this.stopMarking();
+        this.#stopMarking();
       }
     }
 
-    startMarking() {
-      ExtensionSupport.registerWindowListener(this.listenerId, {
+    #startMarking() {
+      ExtensionSupport.registerWindowListener(this.#listenerId, {
         chromeURLs: TOP_WINDOWS,
         onLoadWindow: win => {
-          this.topWindows.add(win);
+          this.#topWindows.add(win);
           if (win.document.URL == COMPOSE_WINDOW) {
             // The identity is known when the window has started, and changes when the user picks another.
-            win.addEventListener("compose-startup-done", this.onIdentityChanged);
-            win.addEventListener("compose-from-changed", this.onIdentityChanged);
+            win.addEventListener("compose-startup-done", this.#onIdentityChanged);
+            win.addEventListener("compose-from-changed", this.#onIdentityChanged);
             markComposeWindow(win);
             return;
           }
           // Events of documents in tabs and in the message pane reach the top window. Capturing comes first, before
           // about:3pane's own DOMContentLoaded handler fills the folder pane.
-          win.addEventListener("DOMContentLoaded", this.onDocumentLoaded, true);
-          win.addEventListener("MsgLoaded", this.onMessageLoaded, true);
+          win.addEventListener("DOMContentLoaded", this.#onDocumentLoaded, true);
+          win.addEventListener("MsgLoaded", this.#onMessageLoaded, true);
           for (const inner of innerWindows(win)) {
-            this.markWindow(inner);
+            this.#markWindow(inner);
           }
         },
-        onUnloadWindow: win => this.topWindows.delete(win),
+        onUnloadWindow: win => this.#topWindows.delete(win),
       });
     }
 
-    stopMarking() {
-      ExtensionSupport.unregisterWindowListener(this.listenerId);
-      for (const win of this.topWindows) {
-        win.removeEventListener("DOMContentLoaded", this.onDocumentLoaded, true);
-        win.removeEventListener("MsgLoaded", this.onMessageLoaded, true);
-        win.removeEventListener("compose-startup-done", this.onIdentityChanged);
-        win.removeEventListener("compose-from-changed", this.onIdentityChanged);
+    #stopMarking() {
+      ExtensionSupport.unregisterWindowListener(this.#listenerId);
+      for (const win of this.#topWindows) {
+        win.removeEventListener("DOMContentLoaded", this.#onDocumentLoaded, true);
+        win.removeEventListener("MsgLoaded", this.#onMessageLoaded, true);
+        win.removeEventListener("compose-startup-done", this.#onIdentityChanged);
+        win.removeEventListener("compose-from-changed", this.#onIdentityChanged);
         mark(win.document.documentElement, undefined);
         for (const inner of innerWindows(win)) {
           if (inner.document.URL == "about:message") {
@@ -209,21 +214,21 @@ var dataAccountId = (() => {
           }
         }
       }
-      this.topWindows.clear();
-      for (const stop of this.watched.values()) {
+      this.#topWindows.clear();
+      for (const stop of this.#watched.values()) {
         stop();
       }
-      this.watched.clear();
+      this.#watched.clear();
     }
 
-    markWindow(inner) {
+    #markWindow(inner) {
       if (inner.document.URL == "about:message") {
         markMessageDocument(inner);
-      } else if (!this.watched.has(inner)) {
+      } else if (!this.#watched.has(inner)) {
         const stopWatching = watch3Pane(inner);
-        const onUnload = () => this.watched.delete(inner);
+        const onUnload = () => this.#watched.delete(inner);
         inner.addEventListener("unload", onUnload, { once: true });
-        this.watched.set(inner, () => {
+        this.#watched.set(inner, () => {
           inner.removeEventListener("unload", onUnload);
           stopWatching();
         });
@@ -231,25 +236,25 @@ var dataAccountId = (() => {
     }
 
     // Also fires for every message body, so it returns early for anything else.
-    onDocumentLoaded = ({ target }) => {
+    #onDocumentLoaded = ({ target }) => {
       if (target.URL == "about:3pane") {
-        this.markWindow(target.defaultView);
+        this.#markWindow(target.defaultView);
       }
     };
 
-    onMessageLoaded = ({ target }) => {
+    #onMessageLoaded = ({ target }) => {
       if (target.document?.URL == "about:message") {
         markMessageDocument(target);
       }
     };
 
-    onIdentityChanged = ({ currentTarget }) => markComposeWindow(currentTarget);
+    #onIdentityChanged = ({ currentTarget }) => markComposeWindow(currentTarget);
 
     onShutdown(isAppShutdown) {
       if (isAppShutdown) {
         return;
       }
-      this.setEnabled(false);
+      this.#setEnabled(false);
       // Covers all Experiments of this add-on: an update must not run the old version's cached scripts.
       Services.obs.notifyObservers(null, "startupcache-invalidate");
     }
@@ -257,7 +262,7 @@ var dataAccountId = (() => {
     getAPI() {
       return {
         dataAccountId: {
-          setEnabled: async enabled => this.setEnabled(enabled),
+          setEnabled: async enabled => this.#setEnabled(enabled),
         },
       };
     }
