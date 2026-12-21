@@ -2,14 +2,18 @@
 
 ```
 options page → storage.local {colors: {accountId: colorName}} → background (storage.onChanged)
-  → styles.js buildStyleSheet() → uiStyles.setStyleSheet()
+  → styles.js buildStyleSheet() → uiStyles.setStyleSheet(css), then dataAccountId.setEnabled(css != "")
     (folder pane, message list, message header, compose and message windows)
 ```
-- `experiments/uiStyles`: generic; knows nothing about colors. One user sheet through nsIStyleSheetService, wrapped
-  in `@-moz-document` for the mail documents; the CSS is parsed (CSSStyleSheet in the hidden window) and re-serialized
-  first so it can't escape the wrapper. Sets `data-account-id` on folder rows and message rows (table and cards) with
-  MutationObservers, on the root of about:message and of message windows (capturing `MsgLoaded`), and on the root of
-  compose windows (identity events). Hooks only run while a sheet is set. Setting the same CSS again is a no-op (the background sets it on every wake).
+Two Experiments, generic and unlinked (Adam): neither knows colors or the other. Both are no-ops when called with the
+current value (the background calls them on every wake); each cleans up and invalidates the startup cache on shutdown.
+- `experiments/uiStyles`: one user sheet through nsIStyleSheetService, wrapped in `@-moz-document` for the mail
+  documents; the CSS is parsed (CSSStyleSheet in an open window) and re-serialized first so it can't escape the
+  wrapper; `@import`, `url()`, `image-set()` refused.
+- `experiments/dataAccountId`: while enabled, sets `data-account-id` on folder rows and message rows (table and cards)
+  with MutationObservers, on the root of about:message and of message windows (capturing `MsgLoaded`), and on the root
+  of compose windows (identity events). Enabled only while some account has a color.
+- Sheet before attributes: rows marked before the sheet exists fade in (TB transitions row backgrounds).
 - `background/main.js`: wiring. Applies colors at top level (runs on every start/wake); `runtime.onStartup` only
   makes Thunderbird start the event page with it. Permissions: accountsRead, storage.
 - `background/styles.js`: CSS from PALETTE only; account ids must match `^[\w-]+$`. Light/dark via
@@ -39,8 +43,8 @@ options page → storage.local {colors: {accountId: colorName}} → background (
   on disable unloading them fails (suspected: windowTracker.getWindow throws), so open windows keep their colors.
 - Compose windows: `gCurrentIdentity`; events `compose-startup-done` and `compose-from-changed` on the window.
 - Message rows: `gDBView.getMsgHdrAt(index).folder`; `getFolderForViewIndex` is gone in 153.
-- Constructed sheets drop `@import` silently, so the Experiment checks the CSS both as given and as parsed.
-- The Experiment's sandbox has no `CSSStyleSheet`: parse in an open window (hidden window only at early startup).
+- Constructed sheets drop `@import` silently, so uiStyles checks the CSS both as given and as parsed.
+- The Experiments' sandbox has no `CSSStyleSheet`: parse in an open window (hidden window only at early startup).
 - USER_SHEET from a `data:` URI with `@-moz-document url("about:3pane")` works and needs `!important`.
 - Events of documents in tabs (DOMContentLoaded, MsgLoaded, folderURIChanged) reach the top chrome window; capturing
   there runs before about:3pane's own DOMContentLoaded handler. DOMContentLoaded also fires for each message body.

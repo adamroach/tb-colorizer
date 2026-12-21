@@ -248,6 +248,19 @@ def main():
         check(error and "must not use" in error, f"refused: {css[:40]}", error)
     check(in3(m, PANE_COLORS) == before, "after a refused sheet, the colors stay")
 
+    # --- The two Experiments are independent -----------------------------------------------------------------
+    bg(m, "await browser.dataAccountId.setEnabled(false)")
+    off = in3(m, SURFACES, {})
+    check(off["markers"] == 0, "dataAccountId off: no element has data-account-id", off["markers"])
+    # Only the attributes come back, without a call to uiStyles: so the style sheet stayed. Rows fade, so wait.
+    bg(m, "await browser.dataAccountId.setEnabled(true)")
+    try:
+        wait_for(lambda: in3(m, PANE_COLORS) == before, what="colors")
+    except AssertionError:
+        pass
+    check(in3(m, PANE_COLORS) == before, "dataAccountId on again: the style sheet stayed, the colors are back",
+          in3(m, PANE_COLORS))
+
     # --- No frame without colors -----------------------------------------------------------------------------
     unmarked = in3(m, """
       const missing = () => [...a3.document.querySelectorAll("#folderTree li[data-server-key]")]
@@ -291,10 +304,14 @@ def main():
 
     stop(m, PORT)
     m, _ = start(PORT, "colors", fresh=False)
-    found = wait_for(lambda: in3(m, PANE_COLORS)["folders"].get(home["accountId"]), timeout=30,
-                     what="colors after restart")
-    check(found == [{"bg": rgb(blue), "fg": rgb(pal["blue"]["light"]["fg"])}], "colors are there after a restart",
-          found)
+    # Rows may fade in after a restart: wait for the final color, not only for some color.
+    want = [{"bg": rgb(blue), "fg": rgb(pal["blue"]["light"]["fg"])}]
+    restarted = lambda: in3(m, PANE_COLORS)["folders"].get(home["accountId"])
+    try:
+        wait_for(lambda: restarted() == want, timeout=30, what="colors after restart")
+    except AssertionError:
+        pass
+    check(restarted() == want, "colors are there after a restart", restarted())
     stop(m, PORT)
     finish()
 

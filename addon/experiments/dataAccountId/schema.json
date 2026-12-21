@@ -1,0 +1,20 @@
+[
+  {
+    "namespace": "dataAccountId",
+    "description": "Attributes that tell which account a folder row, message row, displayed message or compose window belongs to, for style sheets to use.",
+    "functions": [
+      {
+        "name": "setEnabled",
+        "type": "function",
+        "async": true,
+        "description": "While enabled, these elements have the attribute data-account-id with the id of their account, as in the accounts API: rows of the folder pane, rows of the message list (table and cards), the root element of a document that shows a message (about:message) and of a message window, and the root element of a compose window (the account of the identity it sends from). false removes all the attributes.",
+        "parameters": [
+          {
+            "name": "enabled",
+            "type": "boolean"
+          }
+        ]
+      }
+    ]
+  }
+]

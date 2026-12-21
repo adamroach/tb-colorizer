@@ -7,7 +7,8 @@
 - Unit: `npm test` (palette contrast, CSS generation, settings).
 - E2E (python3, no packages): `python3 test/e2e/test_colors.py [port]`: folder pane, cards and table, Unified Inbox,
   message header, light and dark theme, compose window (identity change, theme switch), message window, markers in the
-  first frame after folder changes, disable/enable, restart (installed permanently, so it starts with Thunderbird).
+  first frame after folder changes, the two Experiments independent, disable/enable, restart (installed permanently,
+  so it starts with Thunderbird). The restart check waits for the final color: rows fade in on 153 and 162.
 - Performance: `python3 test/e2e/test_perf.py [port] [messages]`: 20,000 messages, display and 300 scroll jumps with
   the add-on on and off; attribute writes ≤ rows put on screen.
 - Listing screenshots: `python3 test/e2e/screenshots.py [port] [dir]`: light and dark, cards and table, compose in

@@ -48,6 +48,20 @@
         ],
         "script": "experiments/uiStyles/parent.js"
       }
+    },
+    "dataAccountId": {
+      "schema": "experiments/dataAccountId/schema.json",
+      "parent": {
+        "scopes": [
+          "addon_parent"
+        ],
+        "paths": [
+          [
+            "dataAccountId"
+          ]
+        ],
+        "script": "experiments/dataAccountId/parent.js"
+      }
     }
   }
 }

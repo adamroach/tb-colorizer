@@ -21,8 +21,8 @@ Colorizer never goes through the messages of a folder, so large folders stay as 
 changes no mail, collects nothing and makes no network connections.
 
 Why Thunderbird warns about full access: no WebExtension API can color the folder pane, the message list or the
-message header, so Colorizer contains a small Experiment that only adds a style sheet and marks which account a row
-belongs to.
+message header, so Colorizer contains two small Experiments: one only adds a style sheet, the other only marks which
+account a row belongs to.
 
 **Categories:** Appearance; Message and News Reading
 

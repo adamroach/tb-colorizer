@@ -10,8 +10,8 @@ import { PALETTE } from "../shared/palette.js";
 const ACCOUNT_ID = /^[\w-]+$/;
 
 /**
- * Selectors for what belongs to one account (see the uiStyles Experiment for the attribute). Selected and hovered rows
- * keep Thunderbird's colors, so selection stays visible.
+ * Selectors for what belongs to one account (see the dataAccountId Experiment for the attribute). Selected and hovered
+ * rows keep Thunderbird's colors, so selection stays visible.
  */
 function selectorsFor(accountId) {
   const a = `[data-account-id="${accountId}"]`;

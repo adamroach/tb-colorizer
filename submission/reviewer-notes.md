@@ -8,11 +8,12 @@ that follow the theme.
 (`node tools/build.mjs`) only zips the folder `addon/`. Repository: https://github.com/adamroach/tb-colorizer
 
 **Where to start reading.**
-1. `experiments/uiStyles/parent.js` (about 315 lines): the style sheet and the account attributes.
-2. `background/main.js` (about 30 lines): settings in, style sheet out.
-3. `background/styles.js`: the CSS, built only from `shared/palette.js` and checked account ids.
+1. `experiments/uiStyles/parent.js` (about 100 lines): the style sheet.
+2. `experiments/dataAccountId/parent.js` (about 265 lines): the account attributes.
+3. `background/main.js` (about 35 lines): settings in, style sheet and attributes out.
+4. `background/styles.js`: the CSS, built only from `shared/palette.js` and checked account ids.
 
-**Why one Experiment.** No WebExtension API can style the folder pane, the message list or the message header, and
+**Why two Experiments.** No WebExtension API can style the folder pane, the message list or the message header, and
 none tells which account a message row belongs to. Message display scripts only reach the body of a message. This is
 the request in bug 1695704 (coloring message list and folder pane entries per account), which is still open.
 
@@ -24,23 +25,30 @@ On Thunderbird 148 it had two problems:
 
 So these windows are colored by the same style sheet, which goes away reliably with the add-on.
 
-We kept the Experiment generic: it knows nothing about colors. It has one function, `setStyleSheet(css)`, and documents
-the attribute `data-account-id` that it maintains on folder rows, message rows, the root of about:message, and the
-roots of compose and message windows. Other add-ons (themes, accessibility) could use it the same way. Details, and
-ideas for a built-in API:
-https://github.com/adamroach/tb-colorizer/blob/main/docs/uiStyles.md
+We split the work into two Experiments that know nothing about each other or about colors, so that each can be
+judged on its own, and each could be used by other add-ons (themes, accessibility) the same way:
 
-How it works:
-- The sheet is registered once through `nsIStyleSheetService` as a user sheet, wrapped in `@-moz-document` for
-  messenger.xhtml, about:3pane, about:message, messageWindow.xhtml and messengercompose.xhtml. The CSS is parsed and
-  serialized before it is wrapped, so it can't close the wrapper and reach other documents. Sheets that use
-  `@import`, `url()` or `image-set()` are refused, so a sheet can't load anything, local or remote.
-- Attributes are set by MutationObservers on the folder pane and the message list, by a `MsgLoaded` listener, and
-  by Thunderbird's `compose-startup-done` and `compose-from-changed` events in compose windows. The message list only
-  has rows for the messages on screen, so the cost doesn't grow with the size of a folder: with
-  20,000 messages, scrolling took as long as without the add-on (measurements in docs/uiStyles.md).
-- When the add-on is disabled, removed or updated, the sheet is unregistered, observers and listeners are removed, all
-  attributes are removed, and the startup cache is invalidated.
+- **`uiStyles`** has one function, `setStyleSheet(css)`. The sheet is registered once through `nsIStyleSheetService` as
+  a user sheet, wrapped in `@-moz-document` for messenger.xhtml, about:3pane, about:message, messageWindow.xhtml and
+  messengercompose.xhtml. The CSS is parsed and serialized before it is wrapped, so it can't close the wrapper and
+  reach other documents. Sheets that use `@import`, `url()` or `image-set()` are refused, so a sheet can't load
+  anything, local or remote. Details:
+  https://github.com/adamroach/tb-colorizer/blob/main/docs/uiStyles.md
+- **`dataAccountId`** has one function, `setEnabled(enabled)`. While enabled, it maintains the attribute
+  `data-account-id` on folder rows, message rows, the root of about:message, and the roots of compose and message
+  windows. Attributes are set by MutationObservers on the folder pane and the message list, by a `MsgLoaded` listener,
+  and by Thunderbird's `compose-startup-done` and `compose-from-changed` events in compose windows. The message list
+  only has rows for the messages on screen, so the cost doesn't grow with the size of a folder: with 20,000 messages,
+  scrolling took as long as without the add-on. Details and measurements:
+  https://github.com/adamroach/tb-colorizer/blob/main/docs/dataAccountId.md
+
+The background enables the attributes only while some account has a color. When the add-on is disabled, removed or
+updated, each Experiment cleans up after itself: the sheet is unregistered, observers and listeners are removed, all
+attributes are removed, and the startup cache is invalidated.
+
+We know that Thunderbird's markup can change with any release and break such a sheet; in that respect this is no
+worse than the unsupported userChrome.css that many users rely on, and we would welcome a narrower, stable way to
+name and style account-related parts of the window. Ideas for a built-in API are in both documents.
 
 **Thunderbird's own account colors.** Since 128, account settings have a color for the account's icon in the folder
 pane (bug 1482172); since 129, compose windows show the identity's color as a cue (bug 355520); since 153, message

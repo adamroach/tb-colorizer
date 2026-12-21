@@ -12,7 +12,7 @@ Push and publish only when Adam asks. Repository: github.com/adamroach/tb-colori
    --notes-file <notes> --verify-tag`.
 
 Release notes are for users: requirements, how to install (Install Add-on From File, then the options to pick
-colors), why Thunderbird warns about full access (one Experiment), what changed, and what isn't tested. tbird-mcp's
+colors), why Thunderbird warns about full access (two Experiments), what changed, and what isn't tested. tbird-mcp's
 v0.1.0 is the model: `gh release view v0.1.0 -R adamroach/tbird-mcp`.
 
 The XPI is unsigned; Thunderbird installs that from a file. ATN signs its own copy (see submission-review.md and

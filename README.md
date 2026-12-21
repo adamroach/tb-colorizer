@@ -24,10 +24,11 @@ colors.
   with 20 or 20,000 messages.
 
 ## Permissions
-Thunderbird warns that the add-on has full access, because it contains an Experiment: no WebExtension API can color the
-folder pane, the message list or the message header. The Experiment only adds a style sheet and marks which account a
-row belongs to (see [docs/uiStyles.md](docs/uiStyles.md)). The other permissions: accounts (names, for the options)
-and storage (the colors).
+Thunderbird warns that the add-on has full access, because it contains two Experiments: no WebExtension API can color
+the folder pane, the message list or the message header. One Experiment only adds a style sheet
+([docs/uiStyles.md](docs/uiStyles.md)), the other only marks which account a row belongs to
+([docs/dataAccountId.md](docs/dataAccountId.md)). The other permissions: accounts (names, for the options) and storage
+(the colors).
 
 ## Privacy
 Colorizer collects nothing and makes no network connections. See [PRIVACY.md](PRIVACY.md).
