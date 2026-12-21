@@ -20,6 +20,5 @@
 - `test/e2e/in-3pane.js` runs code with `a3`, `wait`, `nextFrame`, `style`; `seed-accounts.js` adds local accounts with
   identities and mail.
 
-`marionette/` holds the tools (from tbird-mcp; tb-archive-this's testing-with-marionette.md has the details):
-`start-tb.sh [port] [profile]`, `mn.py --port N js|jsfile|install|screenshot|quit`, `bg-eval.js` (needs
-`extensions.webextensions.remote=false`, the default of start-tb.sh).
+`marionette/` holds the tools: `start-tb.sh [port] [profile]`, `mn.py --port N js|jsfile|install|screenshot|quit`,
+`bg-eval.js`, `seed-mail.js`, `window-shot.js`. How they work: [marionette.md](marionette.md).
