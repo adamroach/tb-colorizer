@@ -7,7 +7,7 @@
         "name": "setStyleSheet",
         "type": "function",
         "async": true,
-        "description": "Replaces this extension's style sheet. It applies to the main window, folder and message tabs, message windows and compose windows, and to nothing else. Declarations need !important, as in userChrome.css. While a sheet is set, these elements have the attribute data-account-id with the id of their account, as in the accounts API: rows of the folder pane, rows of the message list (table and cards), the root element of a document that shows a message (about:message) and of a message window, and the root element of a compose window (the account of the identity it sends from). An empty string removes the sheet and the attributes.",
+        "description": "Replaces this extension's style sheet. It applies to the main window, folder and message tabs, message windows and compose windows, and to nothing else. Declarations need !important, as in userChrome.css. While a sheet is set, these elements have the attribute data-account-id with the id of their account, as in the accounts API: rows of the folder pane, rows of the message list (table and cards), the root element of a document that shows a message (about:message) and of a message window, and the root element of a compose window (the account of the identity it sends from). An empty string removes the sheet and the attributes. Sheets that use @import, url() or image-set() are refused, so nothing can be loaded.",
         "parameters": [
           {
             "name": "css",

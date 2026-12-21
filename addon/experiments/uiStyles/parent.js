@@ -22,33 +22,37 @@
 var uiStyles = (() => {
   const { ExtensionCommon } = ChromeUtils.importESModule("resource://gre/modules/ExtensionCommon.sys.mjs");
   const { ExtensionSupport } = ChromeUtils.importESModule("resource:///modules/ExtensionSupport.sys.mjs");
+  const { ExtensionUtils } = ChromeUtils.importESModule("resource://gre/modules/ExtensionUtils.sys.mjs");
   const { MailServices } = ChromeUtils.importESModule("resource:///modules/MailServices.sys.mjs");
 
   const styleSheetService = Cc["@mozilla.org/content/style-sheet-service;1"].getService(Ci.nsIStyleSheetService);
 
-  const MAIL_DOCUMENTS = [
-    "chrome://messenger/content/messenger.xhtml",
-    "about:3pane",
-    "about:message",
-    "chrome://messenger/content/messageWindow.xhtml",
-    "chrome://messenger/content/messengercompose/messengercompose.xhtml",
-  ];
-
+  const MAIN_WINDOW = "chrome://messenger/content/messenger.xhtml";
   const MESSAGE_WINDOW = "chrome://messenger/content/messageWindow.xhtml";
   const COMPOSE_WINDOW = "chrome://messenger/content/messengercompose/messengercompose.xhtml";
   /** Windows that get attributes: the main window and message windows (for their tabs), and compose windows. */
-  const TOP_WINDOWS = ["chrome://messenger/content/messenger.xhtml", MESSAGE_WINDOW, COMPOSE_WINDOW];
+  const TOP_WINDOWS = [MAIN_WINDOW, MESSAGE_WINDOW, COMPOSE_WINDOW];
+  /** Documents the sheet applies to: the top windows, and the folder and message tabs inside them. */
+  const MAIL_DOCUMENTS = [...TOP_WINDOWS, "about:3pane", "about:message"];
+  /** Anything that could load a file. The sheet may only use what is already in it. */
+  const LOADS_FILES = /@import|url\(|image-set\(/i;
 
   // --- The style sheet -----------------------------------------------------------------------------------------
 
   /**
    * The data: URI of a user sheet that applies the CSS to MAIL_DOCUMENTS only. The CSS is parsed and serialized first:
-   * what the parser returns has balanced braces, so nothing in it can end the @-moz-document rule early.
+   * what the parser returns has balanced braces, so nothing in it can end the @-moz-document rule early. Sheets that
+   * would load files, local or remote, are refused.
+   * @param {Window} win - any window, for its CSS parser
    */
-  function sheetURI(css) {
-    const sheet = new Services.appShell.hiddenDOMWindow.CSSStyleSheet();
+  function sheetURI(win, css) {
+    const sheet = new win.CSSStyleSheet();
     sheet.replaceSync(css);
     const rules = Array.from(sheet.cssRules, rule => rule.cssText).join("\n");
+    // Both: the parser drops @import without a word, and escapes such as u\72l( are only url( once parsed.
+    if (LOADS_FILES.test(css) || LOADS_FILES.test(rules)) {
+      throw new ExtensionUtils.ExtensionError("The style sheet must not use @import, url() or image-set().");
+    }
     const urls = MAIL_DOCUMENTS.map(url => `url("${url}")`).join(", ");
     const wrapped = `@-moz-document ${urls} {\n${rules}\n}`;
     return Services.io.newURI(`data:text/css;charset=utf-8,${encodeURIComponent(wrapped)}`);
@@ -102,9 +106,9 @@ var uiStyles = (() => {
 
   /** A compose window: the account of the identity it sends from. */
   function markComposeWindow(win) {
-    const key = win.gCurrentIdentity?.key;
-    const account = key && MailServices.accounts.accounts.find(a => a.identities.some(i => i.key == key));
-    mark(win.document.documentElement, account?.key);
+    const identity = win.gCurrentIdentity;
+    const server = identity ? MailServices.accounts.getServersForIdentity(identity)[0] : null;
+    mark(win.document.documentElement, accountIdOf(server));
   }
 
   /**
@@ -117,8 +121,8 @@ var uiStyles = (() => {
     const threadTree = doc.getElementById("threadTree");
 
     const folderObserver = new about3Pane.MutationObserver(records => {
-      for (const { target, addedNodes } of records) {
-        if (target.dataset?.serverKey) {
+      for (const { type, target, addedNodes } of records) {
+        if (type == "attributes") {
           markFolderRow(target);
         }
         for (const node of addedNodes) {
@@ -194,9 +198,13 @@ var uiStyles = (() => {
       if (css == this.css) {
         return;
       }
-      this.css = css;
+      // Parsed before anything changes, so that a sheet that is refused leaves the current one in place. The hidden
+      // window is only for early startup, when no window is open yet.
+      const win = Services.wm.getMostRecentWindow(null) ?? Services.appShell.hiddenDOMWindow;
+      const sheet = css.trim() ? sheetURI(win, css) : null;
       const old = this.sheet;
-      this.sheet = css.trim() ? sheetURI(css) : null;
+      this.css = css;
+      this.sheet = sheet;
       // The new sheet first, so that no paint happens without either.
       if (this.sheet) {
         styleSheetService.loadAndRegisterSheet(this.sheet, styleSheetService.USER_SHEET);
@@ -260,8 +268,13 @@ var uiStyles = (() => {
       if (inner.document.URL == "about:message") {
         markMessageDocument(inner);
       } else if (!this.watched.has(inner)) {
-        this.watched.set(inner, watch3Pane(inner));
-        inner.addEventListener("unload", () => this.watched.delete(inner), { once: true });
+        const stopWatching = watch3Pane(inner);
+        const onUnload = () => this.watched.delete(inner);
+        inner.addEventListener("unload", onUnload, { once: true });
+        this.watched.set(inner, () => {
+          inner.removeEventListener("unload", onUnload);
+          stopWatching();
+        });
       }
     }
 

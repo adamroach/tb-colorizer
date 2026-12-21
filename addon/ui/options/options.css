@@ -6,7 +6,7 @@
   color-scheme: light dark;
   font: message-box;
   --accent: light-dark(#1267c4, #6cb2ff);
-  --border: light-dark(#8f8f9d, #8f8f9d);
+  --border: #8f8f9d;
 }
 body {
   margin: 16px;

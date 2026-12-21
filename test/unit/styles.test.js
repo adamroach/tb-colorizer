@@ -39,6 +39,9 @@ test("unknown colors and odd account ids add nothing", () => {
   assert.equal(buildStyleSheet({ account1: "chartreuse" }), "");
   assert.equal(buildStyleSheet({ 'a"] * { color: red } [x="': "red" }), "");
   assert.equal(buildStyleSheet({ "": "red" }), "");
+  for (const name of ["constructor", "__proto__", "toString"]) {
+    assert.equal(buildStyleSheet({ account1: name }), "", name);
+  }
   const css = buildStyleSheet({ account1: "red", "bad id": "blue" });
   assert.ok(!css.includes("bad id") && !css.includes(PALETTE.blue.light.bg));
 });
@@ -60,6 +63,13 @@ test("tagged rows show the tag color as a dot (table) or a stripe (cards), in li
   const tagged = '#threadTree tr[data-account-id="account1"][data-properties~="tagged"]';
   assert.ok(css.includes(`${tagged}.table-layout .subject-line::before`));
   assert.ok(css.includes(`${tagged}.card-layout .card-container`));
+  assert.ok(css.includes("border-inline-start: 6px solid var(--tag-color"));
   assert.ok(css.includes("var(--tag-color, currentColor)"));
   assert.ok(css.indexOf("--tag-color") < css.indexOf("@media"), "outside the media query");
+});
+
+test("hovered and selected rows and cards keep Thunderbird's colors", () => {
+  const css = buildStyleSheet({ account1: "red" });
+  assert.ok(css.includes('tr.table-layout[data-account-id="account1"]:not(.selected, :hover)'));
+  assert.ok(css.includes('tr.card-layout[data-account-id="account1"]:not(.selected, :hover) .card-container'));
 });

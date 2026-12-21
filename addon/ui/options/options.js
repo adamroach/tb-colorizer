@@ -27,7 +27,7 @@ function createChoice(account, name, checked) {
   const label = translate(name ? `color_${name}` : "colorNone");
   const input = createElement("input", { type: "radio", name: account.id, value: name, checked });
   input.setAttribute("aria-label", label);
-  input.addEventListener("change", () => setColor(account.id, name || null));
+  input.addEventListener("change", () => setColor(account.id, name || null).catch(console.error));
   const swatch = createElement("label", { title: label, className: name ? "" : "none" }, input, name ? "A" : label);
   if (name) {
     swatch.dataset.color = name;
@@ -71,4 +71,4 @@ async function init() {
   darkMode.addEventListener("change", paint);
 }
 
-init();
+init().catch(console.error);

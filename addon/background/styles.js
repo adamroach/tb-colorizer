@@ -18,7 +18,7 @@ function selectorsFor(accountId) {
   return [
     `#folderTree li${a}:not(.selected) > .container:not(:hover)`,
     `#threadTree tr.table-layout${a}:not(.selected, :hover)`,
-    `#threadTree tr.card-layout${a}:not(.selected) .card-container`,
+    `#threadTree tr.card-layout${a}:not(.selected, :hover) .card-container`,
     `:root${a} #messageHeader`,
     // Compose windows, and message windows (the main window never has the attribute).
     `:root${a} :is(#compose-toolbox, #compose-toolbox > toolbar, #MsgHeadersToolbar, #FormatToolbar)`,
@@ -27,12 +27,8 @@ function selectorsFor(accountId) {
 }
 
 /**
- * Unread and new messages, and folders with new messages, have text in accent colors that can be hard to read on a
- * tint. They get the account's text color instead, and stay bold.
- */
-/**
  * Our text color hides the tag color that Thunderbird gives the text of tagged rows. Instead, tagged rows show a dot
- * before the subject (table) or a stripe on the leading edge (cards), in Thunderbird's --tag-color for the row. Rows
+ * before the subject (table) or a thick leading border (cards), in Thunderbird's --tag-color for the row. Rows
  * with several tags show the color Thunderbird picks, as it does for the text.
  */
 function tagRules(accountId) {
@@ -49,13 +45,14 @@ function tagRules(accountId) {
   background-color: var(--tag-color, currentColor) !important;
 }
 ${row}.card-layout .card-container {
-  box-shadow: inset 6px 0 0 var(--tag-color, currentColor) !important;
-}
-${row}.card-layout .card-container:dir(rtl) {
-  box-shadow: inset -6px 0 0 var(--tag-color, currentColor) !important;
+  border-inline-start: 6px solid var(--tag-color, currentColor) !important;
 }`;
 }
 
+/**
+ * Unread and new messages, and folders with new messages, have text in accent colors that can be hard to read on a
+ * tint. They get the account's text color instead, and stay bold.
+ */
 function rule(selectors, { bg, fg }) {
   return `${selectors} {
   background-color: ${bg} !important;
@@ -72,16 +69,17 @@ function rule(selectors, { bg, fg }) {
  * @param {Object<string, string>} colors - account id → name of a color in PALETTE
  */
 export function buildStyleSheet(colors) {
-  const light = [];
-  const dark = [];
+  const always = [];
+  const darkOnly = [];
   for (const [accountId, name] of Object.entries(colors)) {
-    if (ACCOUNT_ID.test(accountId) && PALETTE[name]) {
-      light.push(rule(selectorsFor(accountId), PALETTE[name].light), tagRules(accountId));
-      dark.push(rule(selectorsFor(accountId), PALETTE[name].dark));
+    if (ACCOUNT_ID.test(accountId) && Object.hasOwn(PALETTE, name)) {
+      const selectors = selectorsFor(accountId);
+      always.push(rule(selectors, PALETTE[name].light), tagRules(accountId));
+      darkOnly.push(rule(selectors, PALETTE[name].dark));
     }
   }
-  if (!light.length) {
+  if (!always.length) {
     return "";
   }
-  return `${light.join("\n")}\n@media (prefers-color-scheme: dark) {\n${dark.join("\n")}\n}\n`;
+  return `${always.join("\n")}\n@media (prefers-color-scheme: dark) {\n${darkOnly.join("\n")}\n}\n`;
 }

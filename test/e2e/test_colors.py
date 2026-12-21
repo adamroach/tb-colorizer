@@ -197,9 +197,10 @@ def main():
         stripes = in3(m, SHOW_FOLDER + """
           return [...a3.threadTree.querySelectorAll("tr[data-properties]")].map(row =>
             [row.dataset.properties.split(" ").includes("tagged"),
-             a3.getComputedStyle(row.querySelector(".card-container")).boxShadow]);
+             (s => `${s.borderInlineStartWidth} ${s.borderInlineStartColor}`)(
+               a3.getComputedStyle(row.querySelector(".card-container")))]);
         """, {"uri": work["inbox"], "table": False})
-        check(all((tag_rgb in shadow) == is_tagged for is_tagged, shadow in stripes),
+        check(all((border == f"6px {tag_rgb}") == is_tagged for is_tagged, border in stripes),
               f"cards: only the tagged card has a stripe in the tag color ({mode_theme})", stripes)
 
     # --- Compose and message windows -------------------------------------------------------------------------
@@ -236,6 +237,16 @@ def main():
     script(m, "windows.js", "message", work["inbox"])
     expect_window("mail:messageWindow", work["accountId"], yellow, "message window has the account's color")
     script(m, "windows.js", "close", "mail:messageWindow")
+
+    # --- Sheets that would load files are refused, and the current one stays ------------------------------------
+    before = in3(m, PANE_COLORS)
+    for css in ['@import "https://example.com/x.css";', '#folderTree { background: url("https://example.com/x.png") }',
+                '#folderTree { background-image: image-set("https://example.com/x.png" 1x) }',
+                '#folderTree { background: u\\72l("https://example.com/x.png") }']:
+        error = bg(m, "try { await browser.uiStyles.setStyleSheet(arg); return null } catch (e) { return e.message }",
+                   css)
+        check(error and "must not use" in error, f"refused: {css[:40]}", error)
+    check(in3(m, PANE_COLORS) == before, "after a refused sheet, the colors stay")
 
     # --- No frame without colors -----------------------------------------------------------------------------
     unmarked = in3(m, """

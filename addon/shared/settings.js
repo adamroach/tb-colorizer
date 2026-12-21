@@ -3,6 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 // Settings in storage.local: {colors: {accountId: name of a color in PALETTE}}. Accounts without a color aren't listed.
+// Each change reads and writes the whole object. Changes come from clicks in the options and from deleted accounts,
+// far enough apart that two don't overlap.
 
 /** @returns {Promise<Object<string, string>>} account id → color name */
 export async function getColors() {
@@ -21,6 +23,9 @@ export async function setColor(accountId, name) {
   await browser.storage.local.set({ colors });
 }
 
+/** Forgets a deleted account. Writes nothing if it had no color. */
 export async function removeAccount(accountId) {
-  await setColor(accountId, null);
+  if (accountId in (await getColors())) {
+    await setColor(accountId, null);
+  }
 }
