@@ -13,12 +13,16 @@ that follow the theme.
 3. `background/styles.js`: the CSS, built only from `shared/palette.js` and checked account ids.
 
 **Why one Experiment.** No WebExtension API can style the folder pane, the message list or the message header, and
-none tells which account a message row belongs to. Message display scripts only reach the body of a message.
+none tells which account a message row belongs to. Message display scripts only reach the body of a message. This is
+the request in bug 1695704 (coloring message list and folder pane entries per account), which is still open.
 
 For compose and message windows, which show one account each, we first used the theme API (`theme.update(windowId)`).
-On Thunderbird 148 it had two problems: after a window with an override is closed, disabling the add-on leaves the
-other windows' overrides in place, so their colors stay; and `theme.reset(windowId)` shows the default theme instead of
-the user's. So these windows are colored by the same style sheet, which goes away reliably with the add-on.
+On Thunderbird 148 it had two problems:
+- After a window with an override is closed, disabling the add-on leaves the other windows' overrides in place, so
+  their colors stay. We found no bug for this and will file one.
+- `theme.reset(windowId)` shows the default theme instead of the user's (bug 1415267, open).
+
+So these windows are colored by the same style sheet, which goes away reliably with the add-on.
 
 We kept the Experiment generic: it knows nothing about colors. It has one function, `setStyleSheet(css)`, and documents
 the attribute `data-account-id` that it maintains on folder rows, message rows, the root of about:message, and the
@@ -37,6 +41,12 @@ How it works:
   20,000 messages, scrolling took as long as without the add-on (measurements in docs/uiStyles.md).
 - When the add-on is disabled, removed or updated, the sheet is unregistered, observers and listeners are removed, all
   attributes are removed, and the startup cache is invalidated.
+
+**Thunderbird's own account colors.** Since 128, account settings have a color for the account's icon in the folder
+pane (bug 1482172); since 129, compose windows show the identity's color as a cue (bug 355520); since 153, message
+cards show a small color indicator (bug 1882368). Colorizer is separate from these: it tints whole rows, in table and
+cards view, the message header and whole windows, from its own 16-color palette with light and dark variants. The
+built-in color isn't available to WebExtensions, so Colorizer doesn't read it.
 
 **Privacy.** The add-on collects nothing and makes no network connections. It stores one color name per account id in
 `storage.local`. The CSS contains only colors from a fixed palette, no URLs. The manifest declares
