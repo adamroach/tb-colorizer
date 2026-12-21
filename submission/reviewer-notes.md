@@ -19,7 +19,7 @@ the request in bug 1695704 (coloring message list and folder pane entries per ac
 For compose and message windows, which show one account each, we first used the theme API (`theme.update(windowId)`).
 On Thunderbird 148 it had two problems:
 - After a window with an override is closed, disabling the add-on leaves the other windows' overrides in place, so
-  their colors stay. We found no bug for this and will file one.
+  their colors stay.
 - `theme.reset(windowId)` shows the default theme instead of the user's (bug 1415267, open).
 
 So these windows are colored by the same style sheet, which goes away reliably with the add-on.
