@@ -5,8 +5,9 @@ options page → storage.local {colors: {accountId: colorName}} → background (
   → styles.js buildStyleSheet() → uiStyles.setStyleSheet(css), then dataAccountId.setEnabled(css != "")
     (folder pane, message list, message header, compose and message windows)
 ```
-Two Experiments, generic and unlinked (Adam): neither knows colors or the other. Both are no-ops when called with the
-current value (the background calls them on every wake); each cleans up and invalidates the startup cache on shutdown.
+Two Experiments, generic and unlinked (the maintainer): neither knows colors or the other. Both are no-ops when called
+with the current value (the background calls them on every wake); each cleans up and invalidates the startup cache on
+shutdown.
 - `experiments/uiStyles`: one user sheet through nsIStyleSheetService, wrapped in `@-moz-document` for the mail
   documents; the CSS is parsed (CSSStyleSheet in an open window) and re-serialized first so it can't escape the
   wrapper; `@import`, `url()`, `image-set()` refused.
@@ -21,20 +22,20 @@ current value (the background calls them on every wake); each cleans up and inva
 - `shared/palette.js` (16 colors, light and dark pairs), `shared/settings.js` (storage).
 - `ui/options`: radio group of swatches per account, saved at once.
 
-## Decisions (Adam)
+## Decisions (the maintainer)
 - Opinionated: 16 colors, one per account or none. No other settings.
 - Every message row of a colored account is tinted, not only in mixed views.
-- Compose and message windows are colored by the style sheet (toolbars, header block), not the theme API (Adam,
-  after the theme API failed the disable test; see quirks). The user's theme stays underneath.
+- Compose and message windows are colored by the style sheet (toolbars, header block), not the theme API (the
+  maintainer, after the theme API failed the disable test; see quirks). The user's theme stays underneath.
 - Colors follow the light/dark theme.
 - Selected and hovered rows keep Thunderbird's colors. Colored rows set `--unread-color`, `--new-subject-color` and
   `--new-folder-color` to the account's text color: TB's accent colors were unreadable on dark tints.
 - Tags: our text color hides TB's tag-colored text, so tagged rows of colored accounts show TB's `--tag-color` as a
   dot (table) or a 6 px stripe on the card's leading edge (cards). One color per row, as in TB. The dot is out of the
   flow, in the spot of TB's 16 px state icon, so subjects don't shift; under an icon (new, replied, ...) it becomes a
-  16 px rounded square behind it, so both show (Adam).
+  16 px rounded square behind it, so both show (the maintainer).
 - Palette: pale tint + vivid text (≥ 4.5:1) in light mode, deep tint + vivid light text (≥ 6:1) in dark mode;
-  modeled on Adam's Account Colors setup.
+  modeled on the maintainer's Account Colors setup.
 - Minimum version 148, no maximum. MPL 2.0 with a header in each file; at most 120 columns.
 
 ## Thunderbird quirks (148)

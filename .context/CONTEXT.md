@@ -12,7 +12,7 @@ or dark theme. Layout and conventions follow ../tbird-mcp and ../tb-archive-this
   built-in APIs instead of the two Experiments. Update them with the code
 
 `../submission/` has the listing and the notes to the reviewer; `../PRIVACY.md` goes there too. No comparison with
-"Account Colors" (Adam's decision).
+"Account Colors" (the maintainer's decision).
 
 Status (2026-12-20): first version; submission review done and fixed; tested on TB 148.0.1, 153.9.0 ESR, 162.0
 (macOS, headless). Released v0.1.0 on GitHub; not submitted to ATN yet.

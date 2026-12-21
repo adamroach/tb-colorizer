@@ -13,15 +13,17 @@ that follow the theme.
 3. `background/main.js` (about 35 lines): settings in, style sheet and attributes out.
 4. `background/styles.js`: the CSS, built only from `shared/palette.js` and checked account ids.
 
-**Why two Experiments.** No WebExtension API can style the folder pane, the message list or the message header, and
-none tells which account a message row belongs to. Message display scripts only reach the body of a message. This is
-the request in bug 1695704 (coloring message list and folder pane entries per account), which is still open.
+**Why two Experiments.** No WebExtension API can style the folder pane, the message list or the message header, and none
+tells which account a message row belongs to. Message display scripts only reach the body of a message. This is the
+request in [bug 1695704](https://bugzilla.mozilla.org/show_bug.cgi?id=1695704) (coloring message list and folder pane
+entries per account), which is still open.
 
 For compose and message windows, which show one account each, we first used the theme API (`theme.update(windowId)`).
 On Thunderbird 148 it had two problems:
 - After a window with an override is closed, disabling the add-on leaves the other windows' overrides in place, so
   their colors stay.
-- `theme.reset(windowId)` shows the default theme instead of the user's (bug 1415267, open).
+- `theme.reset(windowId)` shows the default theme instead of the user's
+  ([bug 1415267](https://bugzilla.mozilla.org/show_bug.cgi?id=1415267), open).
 
 So these windows are colored by the same style sheet, which goes away reliably with the add-on.
 
@@ -50,11 +52,12 @@ We know that Thunderbird's markup can change with any release and break such a s
 worse than the unsupported userChrome.css that many users rely on, and we would welcome a narrower, stable way to
 name and style account-related parts of the window. Ideas for a built-in API are in both documents.
 
-**Thunderbird's own account colors.** Since 128, account settings have a color for the account's icon in the folder
-pane (bug 1482172); since 129, compose windows show the identity's color as a cue (bug 355520); since 153, message
-cards show a small color indicator (bug 1882368). Colorizer is separate from these: it tints whole rows, in table and
-cards view, the message header and whole windows, from its own 16-color palette with light and dark variants. The
-built-in color isn't available to WebExtensions, so Colorizer doesn't read it.
+**Thunderbird's own account colors.** Since 128, account settings have a color for the account's icon in the folder pane
+([bug 1482172](https://bugzilla.mozilla.org/show_bug.cgi?id=1482172)); since 129, compose windows show the identity's
+color as a cue ([bug 355520](https://bugzilla.mozilla.org/show_bug.cgi?id=355520)); since 153, message cards show a
+small color indicator ([bug 1882368](https://bugzilla.mozilla.org/show_bug.cgi?id=1882368)). Colorizer is separate from
+these: it tints whole rows, in table and cards view, the message header and whole windows, from its own 16-color palette
+with light and dark variants. The built-in color isn't available to WebExtensions, so Colorizer doesn't read it.
 
 **Privacy.** The add-on collects nothing and makes no network connections. It stores one color name per account id in
 `storage.local`. The CSS contains only colors from a fixed palette, no URLs. The manifest declares
