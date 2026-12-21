@@ -8,13 +8,16 @@ ifdef TB
 export TB
 endif
 
-.PHONY: help build test test-unit test-e2e test-perf screenshots clean
+.PHONY: help build lint test test-unit test-e2e test-perf screenshots clean
 
 help: ## List the targets
 	@awk -F ':.*## ' '/^[a-z0-9-]+:.*## / { printf "  %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
 build: ## Build the add-on: dist/colorizer-<version>-tb.xpi
 	node tools/build.mjs
+
+lint: build ## Validate the XPI as addons.thunderbird.net does (its addons-linter version, via npx)
+	node tools/lint.mjs
 
 test: test-unit test-e2e ## Run all tests
 
